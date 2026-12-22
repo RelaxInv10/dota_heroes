@@ -4,7 +4,7 @@
 {% block title %}Герои — Dota Heroes{% endblock %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{% static 'css/heroes.css' %}">
+  <link rel="stylesheet" href="{% static 'css/heroes.css' %}?v=3">
 {% endblock %}
 
 {% block content %}
@@ -34,26 +34,45 @@
         </p>
       </div>
 
-      <form class="hero-filter" method="get" action="{% url 'description:heroes' %}">
-        {% for field in form %}
-          <div class="hero-filter__field">
-            {{ field.label_tag }}
-            {{ field }}
-          </div>
-        {% endfor %}
+      <div class="hero-filter">
+        <form class="hero-search" method="get" action="{% url 'description:heroes' %}" role="search">
+          <svg class="hero-search__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m16.5 16.5 4.5 4.5"/>
+          </svg>
+          <label for="{{ form.q.id_for_label }}" class="visually-hidden">{{ form.q.label }}</label>
+          {{ form.q }}
 
-        <div class="hero-filter__actions">
-          <button type="submit" class="hero-filter__button">Найти</button>
+          {# Поиск не должен сбрасывать выбранные фильтры #}
+          {% if active.attribute %}<input type="hidden" name="attribute" value="{{ active.attribute.pk }}">{% endif %}
+          {% if active.position %}<input type="hidden" name="position" value="{{ active.position.pk }}">{% endif %}
 
-          {% if is_filtered %}
-            <a href="{% url 'description:heroes' %}" class="hero-filter__reset">Сбросить</a>
-          {% endif %}
-        </div>
-      </form>
+          <button type="submit" class="hero-search__button">Найти</button>
+        </form>
 
-      {% if is_filtered %}
-        <p class="hero-filter__count">Найдено героев: {{ hero_list|length }}</p>
-      {% endif %}
+        <nav class="hero-filter__row" aria-label="Атрибут">
+          <span class="hero-filter__label">Атрибут</span>
+          <a href="{% querystring attribute=None %}" class="hero-chip {% if not active.attribute %}hero-chip--active{% endif %}">Все</a>
+          {% for item in form.fields.attribute.queryset %}
+            <a href="{% querystring attribute=item.pk %}" class="hero-chip {% if item == active.attribute %}hero-chip--active{% endif %}" {% if item == active.attribute %}aria-current="true"{% endif %}>{{ item.name }}</a>
+          {% endfor %}
+        </nav>
+
+        <nav class="hero-filter__row" aria-label="Позиция">
+          <span class="hero-filter__label">Позиция</span>
+          <a href="{% querystring position=None %}" class="hero-chip {% if not active.position %}hero-chip--active{% endif %}">Все</a>
+          {% for item in form.fields.position.queryset %}
+            <a href="{% querystring position=item.pk %}" class="hero-chip {% if item == active.position %}hero-chip--active{% endif %}" {% if item == active.position %}aria-current="true"{% endif %}>{{ item.name }}</a>
+          {% endfor %}
+        </nav>
+
+        {% if is_filtered %}
+          <p class="hero-filter__result">
+            <span>Найдено героев: <b>{{ hero_list|length }}</b></span>
+            <a href="{% url 'description:heroes' %}">Сбросить всё</a>
+          </p>
+        {% endif %}
+      </div>
 
       <div class="dota-heroes__grid">
         {% for hero in hero_list %}

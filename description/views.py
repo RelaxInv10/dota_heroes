@@ -16,6 +16,7 @@ def heroes(request):
     context = {
         'hero_list': hero_list,
         'form': form,
+        'active': form.cleaned_data,
         'is_filtered': any(form.cleaned_data.values()),
     }
 

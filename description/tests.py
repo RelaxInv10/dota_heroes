@@ -52,6 +52,13 @@ class HeroPagesTests(TestCase):
         self.assertEqual(self.search(position=self.mid.pk), ['Sniper'])
         self.assertEqual(self.search(q='pudge', position=self.mid.pk), [])
 
+    def test_search_and_filter_links_keep_each_other(self):
+        response = self.client.get(self.url, {'q': 'sni', 'attribute': self.agility.pk})
+        self.assertContains(
+            response, f'<input type="hidden" name="attribute" value="{self.agility.pk}">', html=True)
+        self.assertContains(
+            response, f'?q=sni&amp;attribute={self.agility.pk}&amp;position={self.mid.pk}')
+
     def test_search_does_not_reveal_hidden_hero(self):
         self.assertEqual(self.search(q='hidden'), [])
 
