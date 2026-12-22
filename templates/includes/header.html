@@ -14,9 +14,11 @@
     </a>
   </div>
 
-  <nav aria-label="Основная навигация">
-    <a href="{% url 'description:heroes' %}">Герои</a>
-    <a href="{% url 'page:news' %}">Новости</a>
-    <a href="{% url 'page:about' %}">О проекте</a>
-  </nav>
+  {% with app=request.resolver_match.app_name page=request.resolver_match.url_name %}
+    <nav aria-label="Основная навигация">
+      <a href="{% url 'description:heroes' %}" {% if app == 'description' %}class="active"{% endif %}>Герои</a>
+      <a href="{% url 'news:list' %}" {% if app == 'news' %}class="active"{% endif %}>Новости</a>
+      <a href="{% url 'page:about' %}" {% if page == 'about' %}class="active"{% endif %}>О проекте</a>
+    </nav>
+  {% endwith %}
 </header>

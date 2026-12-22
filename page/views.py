@@ -23,8 +23,5 @@ def index(request):
     return render(request, template_name, context)
 
 
-def news(request):
-    return render(request, 'page/news.html')
-
 def about(request):
     return render(request, 'page/about.html')

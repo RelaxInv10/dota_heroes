@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if category %}{{ category.name }} — {% endif %}Новости — Dota Heroes{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{% static 'css/news.css' %}">
+{% endblock %}
+
+{% block content %}
+  <main>
+    <section class="news-header">
+      <div class="subtitle">ПОСЛЕДНИЕ СОБЫТИЯ</div>
+      <h1>НОВОСТИ <span>DOTA</span></h1>
+      <p>Последние события, обновления и интересные новости из мира Dota 2.</p>
+
+      {% if categories %}
+        <nav class="news-categories" aria-label="Категории новостей">
+          <a href="{% url 'news:list' %}" {% if not category %}class="active" aria-current="page"{% endif %}>Все</a>
+          {% for item in categories %}
+            <a href="{% url 'news:category' item.slug %}" {% if item == category %}class="active" aria-current="page"{% endif %}>{{ item.name }}</a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+    </section>
+
+    {% if featured and page_obj.number == 1 %}
+      <section class="featured-news">
+        <div class="featured-image">
+          {% if featured.image %}<img src="{{ featured.image.url }}" alt="">{% endif %}
+        </div>
+
+        <div class="featured-content">
+          <div class="news-category">{{ featured.category.name }}</div>
+          <h2>{{ featured.title }}</h2>
+          <p class="date">{{ featured.published_at|date:"j E Y" }}</p>
+          <p>{{ featured.summary }}</p>
+          <a href="{{ featured.get_absolute_url }}" class="read-more">Читать новость →</a>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="news-section">
+      <div class="section-title">
+        <h2>{% if category %}{{ category.name }}{% else %}Последние новости{% endif %}</h2>
+      </div>
+
+      <div class="news-grid">
+        {% for news in page_obj %}
+          {% include 'includes/news_card.html' %}
+        {% empty %}
+          <p class="news-empty">Новостей пока нет.</p>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        <nav class="news-pages" aria-label="Страницы">
+          {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">← Новее</a>{% endif %}
+          <span>{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+          {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Старее →</a>{% endif %}
+        </nav>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}

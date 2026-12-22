@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Страница не найдена — Dota Heroes{% endblock %}
+
+{% block content %}
+  <main style="padding: 96px 24px; text-align: center;">
+    <h1>Страница не найдена</h1>
+    <p style="margin-top: 16px;"><a href="{% url 'page:index' %}" style="color: #ff9483;">На главную →</a></p>
+  </main>
+{% endblock %}

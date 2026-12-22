@@ -1,20 +1,13 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Dota Heroes — Герои</title>
+{% block title %}Герои — Dota Heroes{% endblock %}
 
-  <link rel="stylesheet" href="{% static 'css/header.css' %}">
+{% block styles %}
   <link rel="stylesheet" href="{% static 'css/heroes.css' %}">
-  <link rel="stylesheet" href="{% static 'css/footer.css' %}">
-</head>
+{% endblock %}
 
-<body>
-  {% include 'includes/header.html' %}
-
+{% block content %}
   <main class="heroes-page">
     <section class="heroes-header">
       <p class="heroes-header__label">ГЕРОИ DOTA 2</p>
@@ -41,18 +34,40 @@
         </p>
       </div>
 
+      <form class="hero-filter" method="get" action="{% url 'description:heroes' %}">
+        {% for field in form %}
+          <div class="hero-filter__field">
+            {{ field.label_tag }}
+            {{ field }}
+          </div>
+        {% endfor %}
+
+        <div class="hero-filter__actions">
+          <button type="submit" class="hero-filter__button">Найти</button>
+
+          {% if is_filtered %}
+            <a href="{% url 'description:heroes' %}" class="hero-filter__reset">Сбросить</a>
+          {% endif %}
+        </div>
+      </form>
+
+      {% if is_filtered %}
+        <p class="hero-filter__count">Найдено героев: {{ hero_list|length }}</p>
+      {% endif %}
+
       <div class="dota-heroes__grid">
         {% for hero in hero_list %}
           {% include 'includes/heroes_card.html' %}
         {% empty %}
           <p class="dota-heroes__empty">
-            Герои скоро появятся.
+            {% if is_filtered %}
+              Никого не нашли. Попробуй изменить фильтры.
+            {% else %}
+              Герои скоро появятся.
+            {% endif %}
           </p>
         {% endfor %}
       </div>
     </section>
   </main>
-
-  {% include 'includes/footer.html' %}
-</body>
-</html>
+{% endblock %}

@@ -1,22 +1,13 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Dota Heroes — О нас</title>
+{% block title %}О проекте — Dota Heroes{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'css/header.css' %}">
-    <link rel="stylesheet" href="{% static 'css/about.css' %}">
-    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
+{% block styles %}
+  <link rel="stylesheet" href="{% static 'css/about.css' %}">
+{% endblock %}
 
-</head>
-
-<body>
-
-    {% include 'includes/header.html' %}
-
+{% block content %}
     <main class="about-page">
 
         <!-- Заголовок -->
@@ -151,9 +142,4 @@
         </section>
 
     </main>
-
-
-    {% include 'includes/footer.html' %}
-
-</body>
-</html>
+{% endblock %}

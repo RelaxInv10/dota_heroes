@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ news.title }} — Dota Heroes{% endblock %}
+
+{% block styles %}
+  <link rel="stylesheet" href="{% static 'css/news.css' %}">
+{% endblock %}
+
+{% block content %}
+  <main>
+    <article class="news-article">
+      <a href="{% url 'news:list' %}" class="news-article__back">← Все новости</a>
+      <h1>{{ news.title }}</h1>
+
+      <p class="news-article__meta">
+        <a href="{% url 'news:category' news.category.slug %}">{{ news.category.name }}</a>
+        · {{ news.published_at|date:"j E Y" }}
+      </p>
+
+      {% if news.image %}
+        <img src="{{ news.image.url }}" alt="" class="news-article__image">
+      {% endif %}
+
+      <p class="news-article__summary">{{ news.summary }}</p>
+      <div class="news-article__text">{{ news.text|linebreaks }}</div>
+    </article>
+
+    {% if latest_news %}
+      <section class="news-section">
+        <div class="section-title"><h2>Другие новости</h2></div>
+
+        <div class="news-grid">
+          {% for news in latest_news %}
+            {% include 'includes/news_card.html' %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </main>
+{% endblock %}

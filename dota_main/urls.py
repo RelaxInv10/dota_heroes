@@ -14,11 +14,17 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('page.urls', namespace='page')),
-    path('description/', include('description.urls', namespace='description'))
+    path('news/', include('news.urls', namespace='news')),
+    path('', include('description.urls', namespace='description')),
 ]
+
+# Загруженные картинки Django раздаёт только при разработке (DEBUG=True)
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

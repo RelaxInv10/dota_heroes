@@ -1,0 +1,13 @@
+<article class="news-card">
+  {% if news.image %}
+    <img src="{{ news.image.url }}" alt="" loading="lazy">
+  {% endif %}
+
+  <div class="news-card-content">
+    <div class="news-category">{{ news.category.name }}</div>
+    <h3>{{ news.title }}</h3>
+    <p class="date">{{ news.published_at|date:"j E Y" }}</p>
+    <p>{{ news.summary|truncatechars:140 }}</p>
+    <a href="{{ news.get_absolute_url }}" class="read-more">Читать новость →</a>
+  </div>
+</article>

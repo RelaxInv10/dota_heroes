@@ -1,20 +1,40 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_object_or_404, redirect, render
 
+from .forms import HeroFilterForm
 from .models import Hero
 
-# Create your views here.
+
 def heroes(request):
-    hero_list = Hero.objects.filter(is_published=True).select_related('attribute').prefetch_related('positions')
+    form = HeroFilterForm(request.GET)
+    hero_list = form.filter(
+        Hero.objects
+        .filter(is_published=True)
+        .select_related('attribute')
+        .prefetch_related('positions')
+    )
 
-    return render(request, 'description/heroes.html', {'hero_list': hero_list})
+    context = {
+        'hero_list': hero_list,
+        'form': form,
+        'is_filtered': any(form.cleaned_data.values()),
+    }
 
-def hero_detail(request, pk):
+    return render(request, 'description/heroes.html', context)
+
+
+def hero_detail(request, slug):
     hero = get_object_or_404(
         Hero.objects
         .select_related('attribute')
-        .prefetch_related('positions')
+        .prefetch_related('positions', 'abilities')
         .filter(is_published=True),
-        pk=pk,
+        slug=slug,
     )
 
     return render(request, 'description/hero_detail.html', {'hero': hero})
+
+
+def old_hero_detail(request, pk):
+    """Старые ссылки вида /description/heroes/1/ ведут на новый адрес."""
+    hero = get_object_or_404(Hero, pk=pk, is_published=True)
+    return redirect(hero, permanent=True)

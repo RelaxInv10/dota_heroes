@@ -1,20 +1,13 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>{{ hero.name }} — Dota Heroes</title>
+{% block title %}{{ hero.name }} — Dota Heroes{% endblock %}
 
-  <link rel="stylesheet" href="{% static 'css/header.css' %}">
+{% block styles %}
   <link rel="stylesheet" href="{% static 'css/hero_detail.css' %}">
-  <link rel="stylesheet" href="{% static 'css/footer.css' %}">
-</head>
+{% endblock %}
 
-<body>
-  {% include 'includes/header.html' %}
-
+{% block content %}
   <main class="hero-detail">
     <article>
       <div class="hero-detail__intro">
@@ -51,16 +44,80 @@
         </div>
       </div>
 
-      <section class="hero-detail__description">
+      <section class="hero-detail__section">
         <h2>Общее описание</h2>
 
         <div class="hero-detail__text">
           {{ hero.description|linebreaks }}
         </div>
       </section>
+
+      {% if hero.main_stats or hero.other_stats %}
+        <section class="hero-detail__section">
+          <h2>Характеристики</h2>
+
+          <dl class="hero-stats">
+            {% for name, value, gain in hero.main_stats %}
+              <div class="hero-stats__item hero-stats__item--main">
+                <dt>{{ name }}</dt>
+                <dd>
+                  {{ value }}
+                  {% if gain is not None %}<small>+{{ gain }} за уровень</small>{% endif %}
+                </dd>
+              </div>
+            {% endfor %}
+
+            {% for name, value in hero.other_stats %}
+              <div class="hero-stats__item">
+                <dt>{{ name }}</dt>
+                <dd>{{ value }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+
+          <p class="hero-stats__note">Значения на первом уровне.</p>
+        </section>
+      {% endif %}
+
+      {% if hero.abilities.all %}
+        <section class="hero-detail__section">
+          <h2>Способности</h2>
+
+          <div class="abilities">
+            {% for ability in hero.abilities.all %}
+              <article class="ability">
+                {% if ability.icon_url %}
+                  <img
+                    src="{{ ability.icon_url }}"
+                    alt=""
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                    class="ability__icon"
+                  >
+                {% endif %}
+
+                <div class="ability__body">
+                  <h3 class="ability__name">
+                    {{ ability.name }}
+                    {% if ability.is_ultimate %}<span class="ability__badge">Ультимейт</span>{% endif %}
+                    {% if ability.is_innate %}<span class="ability__badge">Врождённая</span>{% endif %}
+                  </h3>
+
+                  <div class="ability__text">{{ ability.description|linebreaks }}</div>
+
+                  {% if ability.cooldown or ability.mana_cost %}
+                    <ul class="ability__costs">
+                      {% if ability.cooldown %}<li>Перезарядка: <b>{{ ability.cooldown }}</b> сек.</li>{% endif %}
+                      {% if ability.mana_cost %}<li>Мана: <b>{{ ability.mana_cost }}</b></li>{% endif %}
+                    </ul>
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
     </article>
   </main>
-
-  {% include 'includes/footer.html' %}
-</body>
-</html>
+{% endblock %}
